@@ -13,3 +13,5 @@ wheels/
 .venv
 
 .env*
+
+upload.sh
