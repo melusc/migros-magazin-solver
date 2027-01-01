@@ -1,0 +1,20 @@
+services:
+  migros-magazin-solver:
+    image: lusc.ch/migros-magazin-solver:latest
+    build: .
+    ports:
+      - "127.0.0.1:5420:3000"
+    env_file: .env
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import requests; r = requests.get('http://localhost:3000', timeout=5); r.raise_for_status()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
