@@ -16,30 +16,24 @@
 
 from os import environ
 from pathlib import Path
+import json
 
-from dotenv import load_dotenv
+env_path = Path(__file__).parent / '.env.json'
 
-load_dotenv()
+env_json = {}
+if env_path.exists():
+	with env_path.open() as f:
+		env_json = json.load(f)
 
+env_combined = {**env_json, **environ}
 
-class ConfigException(Exception):
-	pass
+bind = env_combined.get("BIND", "127.0.0.1:3000")
 
-
-def _read(key: str) -> str:
-	if key not in environ or not environ[key]:
-		raise ConfigException(f"Missing env variable {key}")
-
-	return environ[key]
-
-
-bind = environ.get("BIND", "127.0.0.1:3000")
-
-_state_directory = environ.get("STATE_DIRECTORY")
+_state_directory = env_combined.get("STATE_DIRECTORY")
 wordlist_directory = (
 	Path(_state_directory)
 	if _state_directory
 	else Path(__file__).parent / ".wordlists-german"
 )
 
-__all__ = ("ConfigException", "bind", "wordlist_directory")
+__all__ = ("bind", "wordlist_directory")
